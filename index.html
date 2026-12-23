@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN" data-color="red">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#e43543" />
+    <title>交通信号灯</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --screen-color: #e43543;
+        --screen-ink: #fff;
+        --screen-shadow: rgb(75 0 7 / 22%);
+      }
+
+      html[data-color="green"] {
+        --screen-color: #159b63;
+        --screen-ink: #fff;
+        --screen-shadow: rgb(0 61 35 / 20%);
+      }
+
+      html[data-color="yellow"] {
+        --screen-color: #f1c844;
+        --screen-ink: #221c0d;
+        --screen-shadow: rgb(84 61 0 / 16%);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        min-height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+
+      html {
+        background: var(--screen-color);
+      }
+
+      body {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: var(--screen-color);
+        color: var(--screen-ink);
+        font-family:
+          "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+        transition:
+          background-color 220ms ease,
+          color 220ms ease;
+        cursor: pointer;
+        touch-action: manipulation;
+        user-select: none;
+      }
+
+      main {
+        width: 100%;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: max(24px, env(safe-area-inset-top))
+          max(24px, env(safe-area-inset-right))
+          max(24px, env(safe-area-inset-bottom))
+          max(24px, env(safe-area-inset-left));
+      }
+
+      .color-name {
+        margin: 0;
+        font-size: clamp(4.5rem, 20vw, 13rem);
+        font-weight: 900;
+        line-height: 0.95;
+        letter-spacing: 0;
+        text-align: center;
+        text-shadow: 0 14px 42px var(--screen-shadow);
+        transition: text-shadow 220ms ease;
+      }
+
+      .color-name.is-changing {
+        animation: reveal 220ms ease-out;
+      }
+
+      @keyframes reveal {
+        from {
+          opacity: 0.55;
+          transform: scale(0.94);
+        }
+
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 class="color-name" id="colorName" aria-live="polite" aria-atomic="true">
+        红灯
+      </h1>
+    </main>
+
+    <script>
+      const colors = [
+        { name: "red", label: "红灯", themeColor: "#e43543" },
+        { name: "green", label: "绿灯", themeColor: "#159b63" },
+        { name: "yellow", label: "黄灯", themeColor: "#f1c844" },
+      ];
+
+      const root = document.documentElement;
+      const colorName = document.querySelector("#colorName");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      let currentIndex = 0;
+
+      function showColor(index) {
+        currentIndex = (index + colors.length) % colors.length;
+        const color = colors[currentIndex];
+
+        root.dataset.color = color.name;
+        colorName.textContent = color.label;
+        themeColor.content = color.themeColor;
+
+        colorName.classList.remove("is-changing");
+        void colorName.offsetWidth;
+        colorName.classList.add("is-changing");
+      }
+
+      document.addEventListener("keydown", (event) => {
+        if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+          return;
+        }
+
+        event.preventDefault();
+        const direction = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+        showColor(currentIndex + direction);
+      });
+
+      document.addEventListener("click", () => {
+        showColor(currentIndex + 1);
+      });
+    </script>
+  </body>
+</html>
